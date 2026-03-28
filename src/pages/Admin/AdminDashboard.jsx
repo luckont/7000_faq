@@ -14,44 +14,35 @@ import {
   CheckCircle,
   X,
 } from "lucide-react";
-
+import { useApiData } from "../../hooks/useApiData";
 import { posts, feedbacks } from "../../services/api";
 
 const ADMIN_ROUTE = import.meta.env.VITE_ADMIN_PATH;
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
-  const [posts, setPosts] = useState([]);
-  const [feedbacks, setFeedbacks] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
-
   const [selectedFeedback, setSelectedFeedback] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        const [postsData, feedbackData] = await Promise.all([
-          posts.getAll(),
-          feedbacks.getAll(),
-        ]);
-        setPosts(postsData || []);
-        setFeedbacks(Array.isArray(feedbackData) ? feedbackData : []);
-      } catch (error) {
-        console.error("Lỗi tải dashboard:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadData();
-  }, []);
+  // Sử dụng custom hooks
+  const { data: postsData, loading: postsLoading, setData: setPostsData } = useApiData(
+    () => posts.getAll(),
+    []
+  );
+
+  const { data: feedbacksData, loading: feedbacksLoading, setData: setFeedbacksData } = useApiData(
+    () => feedbacks.getAll(),
+    []
+  );
+
+  const loading = postsLoading || feedbacksLoading;
 
   // Cập nhật stats sử dụng trạng thái "Resolved"
   const stats = useMemo(() => {
-    const safePosts = Array.isArray(posts) ? posts : [];
-    const safeFeedbacks = Array.isArray(feedbacks) ? feedbacks : [];
+    const safePosts = Array.isArray(postsData) ? postsData : [];
+    const safeFeedbacks = Array.isArray(feedbacksData) ? feedbacksData : [];
 
     const total = safePosts.length;
     const highRisk = safePosts.filter((p) => p.Severity === "High").length;
@@ -71,13 +62,13 @@ const AdminDashboard = () => {
       pendingFeedback: pendingFB,
       totalViews: safePosts.reduce((sum, p) => sum + (Number(p.ViewCount) || 0), 0),
     };
-  }, [posts, feedbacks]);
+  }, [postsData, feedbacksData]);
 
-  const filteredPosts = posts.filter(
+  const filteredPosts = postsData?.filter(
     (p) =>
       p.Title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       p.Code?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  ) || [];
 
   const handleOpenFeedback = (fb) => {
     setSelectedFeedback(fb);
@@ -88,7 +79,7 @@ const AdminDashboard = () => {
     try {
       // Gửi trạng thái "Resolved" lên server
       await feedbacks.updateStatus(id, "Resolved");
-      setFeedbacks((prev) =>
+      setFeedbacksData((prev) =>
         prev.map((f) =>
           f.id === id ? { ...f, ProcessStatus: "Resolved" } : f
         )
@@ -104,7 +95,7 @@ const AdminDashboard = () => {
     if (window.confirm(`Bạn có chắc chắn muốn xóa bài viết: "${title}"?`)) {
       try {
         await posts.delete(id);
-        setPosts((prev) => prev.filter((p) => p.id !== id));
+        setPostsData((prev) => prev.filter((p) => p.id !== id));
         alert("Đã xóa thành công!");
       } catch (err) {
         alert("Không thể xóa bài viết này.");
@@ -190,8 +181,8 @@ const AdminDashboard = () => {
                 <MessageSquare size={20} className="text-orange-500" /> Phản hồi mới
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {feedbacks
-                  .filter((f) => f.ProcessStatus !== "Resolved")
+                {feedbacksData
+                  ?.filter((f) => f.ProcessStatus !== "Resolved")
                   .slice(0, 3)
                   .map((fb) => (
                     <div key={fb.id} onClick={() => handleOpenFeedback(fb)} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:border-orange-200 cursor-pointer transition-all">
@@ -259,8 +250,8 @@ const AdminDashboard = () => {
         {/* TAB 3: FEEDBACKS */}
         {activeTab === "feedbacks" && (
           <div className="animate-in slide-in-from-bottom-4 duration-500 space-y-4">
-            {feedbacks.length > 0 ? (
-              feedbacks.map((fb) => {
+            {feedbacksData?.length > 0 ? (
+              feedbacksData.map((fb) => {
                 const isResolved = fb.ProcessStatus === "Resolved";
                 return (
                   <div

@@ -43,7 +43,7 @@ const FeedbackPage = () => {
     } catch (err) {
       console.error("Feedback Error:", err);
       setStatus('error');
-      alert("Hệ thống đang bận. Vui lòng thử lại sau!");
+      alert("Lỗi gửi góp ý. Vui lòng kiểm tra kết nối mạng và thử lại!");
     }
   };
 
@@ -117,12 +117,11 @@ const FeedbackPage = () => {
 
           {/* Email */}
           <div className="space-y-2">
-            <label className="text-[11px] font-black text-text-sub uppercase tracking-wider ml-1">Email liên hệ</label>
+            <label className="text-[11px] font-black text-text-sub uppercase tracking-wider ml-1">Email liên hệ (không bắt buộc)</label>
             <input 
-              required
               name="email"
               type="email"
-              placeholder="your.name@agribank.com.vn"
+              placeholder="your.name@agribank.com.vn (không bắt buộc)"
               className="w-full p-4 bg-white border border-brand-border focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/5 rounded-2xl outline-none transition-all"
               onChange={handleChange}
             />

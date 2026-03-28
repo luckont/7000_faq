@@ -210,7 +210,8 @@ export const feedbacks = {
       const payload = {
         records: [{ id, fields: { ProcessStatus: status } }]
       };
-      await api.patch("/Feedbacks", payload);
+      const response = await api.patch("/Feedbacks", payload);
+      return response.data;
     });
   }
 };

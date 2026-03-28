@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Save, ArrowLeft, Loader2, Info, AlertCircle } from 'lucide-react';
+import { useApiData } from '../../hooks/useApiData';
 import { posts, categories } from '../../services/api';
 
 const PostEditor = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -19,14 +19,17 @@ const PostEditor = () => {
     severity: 'Low'
   });
 
+  // Sử dụng custom hooks
+  const { data: categoriesData, loading: categoriesLoading } = useApiData(
+    () => categories.getAll(),
+    []
+  );
+
   // 1. Tải dữ liệu ban đầu
   useEffect(() => {
     const initData = async () => {
       try {
         setLoading(true);
-        const cats = await categories.getAll();
-        setCategories(cats);
-
         if (id) {
           const data = await posts.getById(id);
           setFormData({
@@ -141,7 +144,7 @@ const PostEditor = () => {
                   onChange={e => setFormData({...formData, categoryId: e.target.value})}
                 >
                   <option value="">-- Chọn một danh mục --</option>
-                  {categories.map(cat => (
+                  {categoriesData?.map(cat => (
                     <option key={cat.id} value={cat.id}>{cat.Name}</option>
                   ))}
                 </select>

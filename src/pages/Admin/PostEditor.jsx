@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Save, ArrowLeft, Loader2, Info, AlertCircle } from 'lucide-react';
-import { createPost, updatePost } from '../../services/adminService'; // Sử dụng chung file service tổng
-import { getPostDetail, getCategories } from '../../services/adminService';
+import { posts, categories } from '../../services/api';
 
 const PostEditor = () => {
   const { id } = useParams();
@@ -25,11 +24,11 @@ const PostEditor = () => {
     const initData = async () => {
       try {
         setLoading(true);
-        const cats = await getCategories();
+        const cats = await categories.getAll();
         setCategories(cats);
 
         if (id) {
-          const data = await getPostDetail(id);
+          const data = await posts.getById(id);
           setFormData({
             title: data.Title || '',
             code: data.Code || '',
@@ -56,9 +55,9 @@ const PostEditor = () => {
     setSaving(true);
     try {
       if (id) {
-        await updatePost(id, formData);
+        await posts.update(id, formData);
       } else {
-        await createPost(formData);
+        await posts.create(formData);
       }
       navigate(-1); 
     } catch (err) {

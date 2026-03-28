@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { ChevronLeft, Search, Frown, Loader2 } from "lucide-react";
-import { getAllPosts, smartSearch } from "../services/airtable";
+import { posts } from "../services/api";
+import { smartSearch } from "../utils/search";
 import { SEARCH_ALIASES } from "../constants/searchAlias";
 
 const SearchPage = () => {
@@ -17,7 +18,7 @@ const SearchPage = () => {
     const fetchDataAndSearch = async () => {
       setLoading(true);
       try {
-        const allPosts = await getAllPosts();
+        const allPosts = await posts.getAll();
         // Tái sử dụng logic smartSearch đồng bộ với trang chủ
         const filtered = smartSearch(query, allPosts, SEARCH_ALIASES);
         setResults(filtered);

@@ -9,7 +9,7 @@ import {
   Copy,
   Loader2,
 } from "lucide-react";
-import { getPostDetail, incrementViewCount } from "../services/airtable";
+import { posts } from "../services/api";
 
 const PostDetail = () => {
   const { id } = useParams();
@@ -21,11 +21,11 @@ const PostDetail = () => {
   useEffect(() => {
     const initData = async () => {
       try {
-        const data = await getPostDetail(id);
+        const data = await posts.getById(id);
         if (data) {
           setPost(data);
           // Tăng lượt xem không cần chờ đợi (non-blocking)
-          incrementViewCount(id, data.ViewCount || 0);
+          posts.incrementViewCount(id, data.ViewCount || 0);
         }
       } catch (err) {
         console.error("Failed to fetch post detail:", err);

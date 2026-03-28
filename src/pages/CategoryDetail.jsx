@@ -1,38 +1,31 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ChevronLeft, AlertCircle, Clock, ChevronRight, HelpCircle, Loader2 } from "lucide-react";
-// Import thêm hàm getCategoryBySlug bạn vừa viết trong services
-import { getPostsByCategory, getCategoryBySlug } from "../services/airtable";
+import { useApiData } from "../hooks/useApiData";
+import { categories, posts } from "../services/api";
 
 const CategoryDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const [posts, setPosts] = useState([]);
-  const [categoryInfo, setCategoryInfo] = useState(null); // Lưu thông tin từ bảng Categories
-  const [loading, setLoading] = useState(true);
+  const [categoryInfo, setCategoryInfo] = useState(null);
 
-  // 1. Tải dữ liệu song song (Async Parallel)
+  // Sử dụng custom hooks
+  const { data: postsData, loading: postsLoading } = useApiData(
+    () => posts.getByCategory(slug),
+    [slug]
+  );
+
+  const { data: categoryData, loading: categoryLoading } = useApiData(
+    () => categories.getBySlug(slug),
+    [slug]
+  );
+
+  // Cập nhật categoryInfo khi có dữ liệu
   useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      try {
-        // Chạy song song để tiết kiệm thời gian chờ
-        const [catData, postsData] = await Promise.all([
-          getCategoryBySlug(slug),
-          getPostsByCategory(slug)
-        ]);
-        
-        setCategoryInfo(catData);
-        setPosts(postsData);
-      } catch (error) {
-        console.error("Failed to load data:", error);
-      } finally {
-        setLoading(false);
-        window.scrollTo(0, 0);
-      }
-    };
-    loadData();
-  }, [slug]);
+    if (categoryData) {
+      setCategoryInfo(categoryData);
+    }
+  }, [categoryData]);
 
   // 2. Xác định Tiêu đề hiển thị (Lấy từ bảng Categories là ưu tiên số 1)
   const displayTitle = useMemo(() => {
@@ -69,15 +62,9 @@ const CategoryDetail = () => {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 mt-6">
-        {loading ? (
-          <div className="space-y-4">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-28 bg-white rounded-2xl animate-pulse border border-brand-border" />
-            ))}
-          </div>
-        ) : posts.length > 0 ? (
+        {postsData?.length > 0 ? (
           <div className="space-y-3">
-            {posts.map((post) => (
+            {postsData.map((post) => (
               <article
                 key={post.id}
                 onClick={() => navigate(`/detail/${post.id}`)}

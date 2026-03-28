@@ -15,12 +15,7 @@ import {
   X,
 } from "lucide-react";
 
-import {
-  getAllPosts,
-  getAllFeedbacks,
-  deletePost,
-  updateFeedbackStatus,
-} from "../../services/adminService";
+import { posts, feedbacks } from "../../services/api";
 
 const ADMIN_ROUTE = import.meta.env.VITE_ADMIN_PATH;
 
@@ -39,8 +34,8 @@ const AdminDashboard = () => {
     const loadData = async () => {
       try {
         const [postsData, feedbackData] = await Promise.all([
-          getAllPosts(),
-          getAllFeedbacks(),
+          posts.getAll(),
+          feedbacks.getAll(),
         ]);
         setPosts(postsData || []);
         setFeedbacks(Array.isArray(feedbackData) ? feedbackData : []);
@@ -92,7 +87,7 @@ const AdminDashboard = () => {
   const handleResolveFeedback = async (id) => {
     try {
       // Gửi trạng thái "Resolved" lên server
-      await updateFeedbackStatus(id, "Resolved");
+      await feedbacks.updateStatus(id, "Resolved");
       setFeedbacks((prev) =>
         prev.map((f) =>
           f.id === id ? { ...f, ProcessStatus: "Resolved" } : f
@@ -108,7 +103,7 @@ const AdminDashboard = () => {
   const handleDelete = async (id, title) => {
     if (window.confirm(`Bạn có chắc chắn muốn xóa bài viết: "${title}"?`)) {
       try {
-        await deletePost(id);
+        await posts.delete(id);
         setPosts((prev) => prev.filter((p) => p.id !== id));
         alert("Đã xóa thành công!");
       } catch (err) {

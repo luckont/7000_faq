@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft, Send, CheckCircle2, Loader2, MessageSquare } from 'lucide-react';
-import { sendFeedback } from '../services/airtable';
+import { feedbacks } from '../services/api';
 
 const FeedbackPage = () => {
   const navigate = useNavigate();
@@ -34,7 +34,7 @@ const FeedbackPage = () => {
     setStatus('submitting');
     try {
       // Gửi kèm thông tin bài viết nếu có
-      await sendFeedback({ 
+      await feedbacks.create({ 
         ...formData, 
         postId: postId || null, 
         postTitle: postTitle || "N/A" 
